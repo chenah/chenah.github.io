@@ -1,43 +1,49 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useScroll } from "motion/react";
+import { ArrowUpRight } from "lucide-react";
 import { experience } from "@/lib/content";
-import { Reveal, ClipReveal } from "@/components/motion-primitives";
-import { useMotionPreferences } from "@/components/Providers";
-import styles from "./EditorialSections.module.css";
+import styles from "./Risograph.module.css";
 
 export function Experience() {
-  const listRef = useRef<HTMLDivElement>(null);
-  const { motionPaused: reducedMotion } = useMotionPreferences();
-  const { scrollYProgress } = useScroll({ target: listRef, offset: ["start 75%", "end 65%"] });
   return (
-    <section id="experience" className={`${styles.section} ${styles.experience}`} aria-labelledby="experience-heading">
-      <div className={styles.container}>
-        <Reveal className={styles.sectionMeta}><span>05 / Experience & Education</span><span>Always moving forward</span></Reveal>
-        <div className={styles.experienceGrid}>
-          <div className={styles.experienceIntro}>
-            <h2 id="experience-heading" className={styles.heading}><ClipReveal block>A path built<br />on <em>curiosity.</em></ClipReveal></h2>
-            <Reveal delay={0.1}>
-              <p>From computer science to data science and human-centered AI. Each chapter brings a different way to ask better questions.</p>
-              <div className={styles.timelineRange}><span />2017 — Present</div>
-            </Reveal>
-          </div>
-          <div ref={listRef} className={styles.timeline}>
-            <span aria-hidden="true" className={styles.timelineTrack} />
-            <motion.span aria-hidden="true" style={{ scaleY: reducedMotion ? 1 : scrollYProgress }} className={styles.timelineProgress} />
-            {experience.map((item, index) => (
-              <Reveal key={`${item.date}-${item.role}`} delay={Math.min(index * 0.04, 0.12)}>
-                <article className={styles.timelineItem}>
-                  <span aria-hidden="true" className={`${styles.timelineNode} ${index === 0 ? styles.currentNode : ""}`} />
-                  <div className={styles.timelineDate}><span>{item.date}</span>{index === 0 && <span className={styles.nowBadge}>Current</span>}</div>
-                  <h3>{item.role}</h3><p>{item.org}</p><span className={styles.timelineIndex} aria-hidden="true">0{index + 1}</span>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </div>
+    <section id="experience" aria-labelledby="experience-heading" className={styles.journeySection}>
+      <h2 id="experience-heading" className={styles.sectionTitleCenter}>
+        Along the way
+      </h2>
+      <p className={styles.journeySub}>
+        Chongqing → Shenzhen → Hong Kong → Guangzhou
+      </p>
+
+      <ol className={styles.journeyRows}>
+        {experience.map((item) => (
+          <li key={`${item.date}-${item.role}`} className={styles.journeyItem}>
+            <span className={styles.journeyDate}>{item.date}</span>
+            <div className={styles.journeyMain}>
+              <span className={styles.journeyRole}>
+                {item.role}
+                {item.current && <span className={styles.nowTag}>Now</span>}
+              </span>
+              <span className={styles.journeyOrg}>
+                {item.org}
+                {item.link && (
+                  <>
+                    {" · "}
+                    <a
+                      href={item.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.inlineLink}
+                    >
+                      HCC Lab <ArrowUpRight size={13} aria-hidden="true" />
+                    </a>
+                  </>
+                )}
+              </span>
+            </div>
+            <span className={styles.journeyLoc}>{item.location}</span>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

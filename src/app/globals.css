@@ -1,77 +1,219 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary: var(--accent);
-  --color-primary-foreground: #10110f;
-  --color-muted: #1d1f19;
-  --color-muted-foreground: #9b9d94;
-  --color-card: #191a17;
-  --color-card-2: #22241e;
-  --color-border: var(--border);
-  --color-border-strong: #f2f0e947;
-  --color-lime: var(--accent);
-  --font-sans: var(--font-grotesk), -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-display: var(--font-grotesk), sans-serif;
-  --radius-lg: 1rem;
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--paper);
+  --color-muted: var(--paper-2);
+  --color-muted-foreground: var(--ink-muted);
+  --color-card: var(--paper);
+  --color-border: var(--rule);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display-round);
+  --font-mono: var(--font-plex-mono);
 }
+
 :root {
-  color-scheme: dark;
-  --font-anton: "Anton";
-  --font-grotesk: "Space Grotesk";
-  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --background: #10110f;
-  --foreground: #f2f0e9;
-  --accent: #ff6b35;
-  --lime: #ff6b35;
-  --cream: #f2f0e9;
-  --olive: #10110f;
-  --muted-foreground: #9b9d94;
-  --border: rgba(242,240,233,.13);
-  --border-strong: rgba(242,240,233,.28);
+  color-scheme: light;
+  --font-display-round: "Nunito", ui-rounded, "Arial Rounded MT Bold", "PingFang SC", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-plex-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  --font-mono: var(--font-plex-mono);
+  --font-cjk: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+
+  /* Risograph Cobalt Ink on Warm Unbleached Cream Paper + Subtle Bauhaus Primary Dot */
+  --paper: #fff6ea;
+  --paper-2: #ffeed8;
+  --ink: #0033e6;
+  --ink-muted: rgba(0, 51, 230, 0.72);
+  --line: #0033e6;
+  --print-edge: #0033e6;
+  --hover: #c8b5ff;
+  --hover-ink: #0033e6;
+  --bauhaus-red: #e03c28;
+  --bauhaus-gold: #f0b93b;
+  --scrim: rgba(255, 246, 234, 0.92);
+  --rule: rgba(0, 51, 230, 0.24);
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+
+  /* Compat aliases */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --accent: var(--ink);
 }
+
 @layer base {
-  * { border-color: var(--border); }
-  html { background: var(--background); color: var(--foreground); -webkit-font-smoothing: antialiased; }
-  body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); line-height: 1.5; text-rendering: optimizeLegibility; -moz-osx-font-smoothing: grayscale; }
-  button, a, input { -webkit-tap-highlight-color: transparent; }
-  button { cursor: pointer; }
-  ::selection { background: var(--accent); color: #10110f; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
-  section, footer { scroll-margin-top: 85px; }
-  a { text-decoration: none; }
+  * {
+    box-sizing: border-box;
+    border-color: var(--rule);
+  }
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    overflow-x: clip;
+    transition: background-color 0.3s, color 0.3s;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button,
+  a,
+  input {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    cursor: pointer;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  ::selection {
+    background: var(--hover);
+    color: var(--hover-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+  section,
+  footer {
+    scroll-margin-top: 32px;
+  }
 }
-.skip-link { position: fixed; left: 16px; top: -70px; z-index: 500; background: var(--accent); color: #10110f; padding: 12px 22px; border-radius: 3px; font-size: 13px; font-weight: 600; }
-.skip-link:focus { top: 16px; }
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-stopped { overflow: hidden; }
-.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
-body::-webkit-scrollbar { width: 6px; }
-body::-webkit-scrollbar-track { background: #10110f; }
-body::-webkit-scrollbar-thumb { background: #44483b; border-radius: 6px; }
-body { scrollbar-width: thin; scrollbar-color: #44483b #10110f; }
-.font-editorial { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -.05em; }
-.mask-line { overflow: hidden; display: block; }
-.roll { display: inline-block; overflow: hidden; vertical-align: bottom; }
-.roll-inner { position: relative; display: inline-block; transition: transform .45s cubic-bezier(.22,1,.36,1); }
-.roll-line { display: block; }
-.roll-line + .roll-line { position: absolute; top: 100%; left: 0; }
-.roll-trigger:hover .roll-inner, .roll-trigger:focus-visible .roll-inner, .roll:hover .roll-inner { transform: translateY(-100%); }
-.scroll-progress { position: fixed; inset: 0 0 auto; height: 2px; z-index: 150; background: var(--accent); transform-origin: left; pointer-events: none; }
-.text-stroke, .text-stroke-light { -webkit-text-stroke: 1px #f2f0e945; color: transparent; }
-.link-sweep { background-image: linear-gradient(var(--accent),var(--accent)); background-repeat: no-repeat; background-position: left bottom; background-size: 0 1px; transition: background-size .4s; }
-.link-sweep:hover { background-size: 100% 1px; }
-@keyframes marquee-x { to { transform: translateX(-50%); } }
-.animate-marquee { animation: marquee-x 35s linear infinite; }
-.animate-marquee:hover { animation-play-state: paused; }
-@keyframes spin-slow { to { transform: rotate(360deg); } }
-.animate-spin-slow { animation: spin-slow 24s linear infinite; }
-.grain { display: none; }
-html[data-motion-paused="true"] *, html[data-motion-paused="true"] *::before, html[data-motion-paused="true"] *::after { animation-play-state: paused !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
+
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: -70px;
+  z-index: 500;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-family: var(--font-display-round);
+  font-size: 14px;
+  font-weight: 700;
+}
+.skip-link:focus {
+  top: 16px;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+body::-webkit-scrollbar {
+  width: 7px;
+}
+body::-webkit-scrollbar-track {
+  background: var(--paper);
+}
+body::-webkit-scrollbar-thumb {
+  background: rgba(0, 51, 230, 0.28);
+  border-radius: 999px;
+}
+body::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 51, 230, 0.52);
+}
+body {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 51, 230, 0.32) var(--paper);
+}
+
+/* Signature Risograph Pill Button */
+.riso-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.58rem 1.55rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display-round);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.24s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+.riso-btn:hover,
+.riso-btn:focus-visible {
+  background: var(--hover);
+  color: var(--hover-ink);
+  transform: translateY(-2px);
+}
+
+.riso-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.riso-btn-sm {
+  padding: 0.42rem 1.15rem;
+  font-size: 0.875rem;
+}
+
+.riso-btn-active {
+  background: var(--hover);
+  color: var(--hover-ink);
+}
+
+@keyframes sticker-wiggle {
+  0% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-5deg) scale(1.06);
+  }
+  65% {
+    transform: rotate(3.5deg) scale(1.04);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+html[data-motion-paused="true"] *,
+html[data-motion-paused="true"] *::before,
+html[data-motion-paused="true"] *::after {
+  animation-play-state: paused !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
 }

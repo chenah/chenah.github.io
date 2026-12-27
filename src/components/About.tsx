@@ -1,50 +1,136 @@
 "use client";
 
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
-import { about, scholarProfile } from "@/lib/content";
-import { Reveal, ClipReveal, CountUp } from "@/components/motion-primitives";
-import styles from "./ResearchSections.module.css";
+import { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { contact, featuredProject } from "@/lib/content";
+import styles from "./Risograph.module.css";
+
+const RESEARCH_THREADS = [
+  {
+    num: "01",
+    title: "Efficient Video & Multimodal LLMs",
+    desc: "One-shot, reusable video KV-cache compression so multimodal assistants answer unseen questions accurately under tight memory budgets.",
+    tag: "MoMA · arXiv ’26",
+  },
+  {
+    num: "02",
+    title: "Agentic AI for UX & Research",
+    desc: "Designing and validating voice-based UX moderators and structured LLM qualitative coding workflows through randomized controlled trials.",
+    tag: "ACM CHI ’26 · BESC ’25",
+  },
+  {
+    num: "03",
+    title: "Collaborative VR & Learning AI",
+    desc: "Studying eye-tracked attention, physiological arousal, and learner preferences for AI roles in collaborative virtual and math environments.",
+    tag: "CHB ’25 · Frontiers VR ’25",
+  },
+] as const;
 
 export function About() {
+  const figs = featuredProject.figures ?? [
+    {
+      label: "Fig. 1 · Overview",
+      src: featuredProject.figure,
+      alt: featuredProject.title,
+      caption: featuredProject.desc,
+    },
+  ];
+  const [figIdx, setFigIdx] = useState(0);
+  const currentFig = figs[figIdx] ?? figs[0];
+
   return (
-    <section id="about" aria-labelledby="about-title" className={`${styles.section} ${styles.about}`}>
-      <div className={styles.container}>
-        <Reveal>
-          <div className={styles.sectionLabel}>
-            <span>01 / A little context</span>
-            <span className={styles.labelNote}>The person behind the research</span>
+    <section id="story" aria-labelledby="story-title" className={styles.storySection}>
+      {/* Left: Featured Latest Paper (MoMA) with real switchable figures & verified metrics */}
+      <div className={styles.featuredCol}>
+        <div className={styles.featuredHeader}>
+          <span className={styles.featuredKicker}>Latest preprint · Dec 2026 · Co-first author</span>
+          <div className={styles.figSwitchRow} role="tablist" aria-label="Switch MoMA paper figure">
+            {figs.map((fig, idx) => (
+              <button
+                key={fig.label}
+                type="button"
+                role="tab"
+                aria-selected={idx === figIdx}
+                onClick={() => setFigIdx(idx)}
+                className={`${styles.figSwitchBtn} ${idx === figIdx ? styles.figSwitchBtnActive : ""}`}
+              >
+                {fig.label}
+              </button>
+            ))}
           </div>
-        </Reveal>
-        <div className={styles.manifestoGrid}>
-          <h2 id="about-title" className={styles.manifesto}>
-            <ClipReveal block>Turning AI</ClipReveal>
-            <ClipReveal block delay={0.08}><em>possibility</em> into</ClipReveal>
-            <ClipReveal block delay={0.16}>real-world</ClipReveal>
-            <ClipReveal block delay={0.24}>applications<span>.</span></ClipReveal>
-          </h2>
-          <Reveal delay={0.2} className={styles.aboutAside}>
-            <ArrowDownRight className={styles.manifestoArrow} aria-hidden="true" strokeWidth={1} />
-            <p className={styles.aboutCopy}>I am a PhD student in Intelligent Science and Technology at SCUT&apos;s School of Future Technology.</p>
-            <p className={styles.aboutDetail}>My work connects AI capabilities with real user needs and deployable interactive systems, spanning agentic AI, human-centered AI, education and virtual reality.</p>
-            <a href="#experience" className={styles.textLink}>Explore my journey <ArrowUpRight size={16} aria-hidden="true" /></a>
-          </Reveal>
         </div>
-        <div className={styles.aboutBottom}>
-          <Reveal className={styles.expertise}>
-            <p className={styles.eyebrow}>Working at the intersection of</p>
-            <ul className={styles.skills} aria-label="Research expertise">{about.skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>
-          </Reveal>
-          <div>
-            <div className={styles.stats}>
-              {about.stats.map((stat, index) => (
-                <Reveal key={stat.label} delay={index * 0.1} className={styles.stat}>
-                  <span className={styles.statNumber}><CountUp to={Number(stat.num)} delay={0.1 + index * 0.12} /><span aria-hidden="true">↗</span></span>
-                  <span className={styles.statLabel}>{stat.label}</span>
-                </Reveal>
-              ))}
-            </div>
-            <p className={styles.statsSource}>Google Scholar · <time dateTime={scholarProfile.checkedAt}>{scholarProfile.displayDate}</time></p>
+
+        <div className={styles.featuredFrame}>
+          <div className={styles.featuredImgBox}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={currentFig.src}
+              alt={currentFig.alt}
+              className={styles.featuredImg}
+              loading="lazy"
+            />
           </div>
+          <div className={styles.featuredCaptionRow}>
+            <span className={styles.featuredName}>MoMA · arXiv:2612.24377</span>
+            <p className={styles.featuredCaption}>{currentFig.caption}</p>
+          </div>
+        </div>
+
+        {featuredProject.metrics && (
+          <dl className={styles.featuredMetrics}>
+            {featuredProject.metrics.map((metric) => (
+              <div key={metric.label} className={styles.featuredMetricCell}>
+                <dt>{metric.label}</dt>
+                <dd>{metric.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+
+      {/* Right: Crystal-Clear, Scannable Research Focus */}
+      <div className={styles.storyCopy}>
+        <h2 id="story-title" className={styles.sectionTitle} data-thread="story-heading">
+          Research focus
+        </h2>
+        <p className={styles.storyLead}>
+          At SCUT’s Human-Centered AI Lab, my PhD work bridges{" "}
+          <strong>efficient multimodal AI systems</strong> and{" "}
+          <strong>empirical human–AI interaction</strong>.
+        </p>
+
+        <ol className={styles.threadList}>
+          {RESEARCH_THREADS.map((item) => (
+            <li key={item.num} className={styles.threadItem}>
+              <span className={styles.threadNum}>{item.num}</span>
+              <div className={styles.threadBody}>
+                <div className={styles.threadTop}>
+                  <h3 className={styles.threadTitle}>{item.title}</h3>
+                  <span className={styles.threadTag}>{item.tag}</span>
+                </div>
+                <p className={styles.threadDesc}>{item.desc}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div className={styles.storyPills}>
+          <a
+            href={featuredProject.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="riso-btn riso-btn-sm"
+          >
+            Read MoMA <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+          <a
+            href={contact.lab}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="riso-btn riso-btn-sm"
+          >
+            SCUT HCC Lab <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
         </div>
       </div>
     </section>

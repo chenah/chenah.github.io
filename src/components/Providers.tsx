@@ -4,9 +4,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, u
 import { ReactLenis, useLenis } from "lenis/react";
 import { MotionConfig } from "motion/react";
 import { Pause, Play } from "lucide-react";
-import { Loader } from "@/components/Loader";
-import { Cursor } from "@/components/Cursor";
-import { ScrollProgress } from "@/components/ScrollProgress";
 import styles from "./MotionShell.module.css";
 
 const MotionPreferences = createContext({ motionPaused: false, prefersReducedMotion: false });
@@ -17,12 +14,12 @@ function subscribeToMotionPreference(callback: () => void) {
   return () => media.removeEventListener("change", callback);
 }
 
-/** One preference shared by CSS, scroll, canvas, and every motion primitive. */
+/** One preference shared by CSS, scroll, SVG thread, and every motion primitive. */
 export function useMotionPreferences() {
   return useContext(MotionPreferences);
 }
 
-/** Give editorial links the same scroll rhythm as the main navigation. */
+/** Smooth anchor scrolling for in-page navigation pills. */
 function AnchorMotion() {
   const lenis = useLenis();
   const { motionPaused } = useMotionPreferences();
@@ -34,7 +31,11 @@ function AnchorMotion() {
       const hash = link?.getAttribute("href");
       if (!link || !hash || hash === "#" || link.hasAttribute("download") || (link.target && link.target !== "_self") || link.classList.contains("skip-link")) return;
       let target: HTMLElement | null;
-      try { target = document.getElementById(decodeURIComponent(hash.slice(1))); } catch { return; }
+      try {
+        target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      } catch {
+        return;
+      }
       if (!target) return;
       event.preventDefault();
       if (window.location.hash !== hash) history.pushState(null, "", hash);
@@ -42,7 +43,7 @@ function AnchorMotion() {
       if (!hadTabIndex) target.setAttribute("tabindex", "-1");
       target.focus({ preventScroll: true });
       if (!hadTabIndex) target.addEventListener("blur", () => target.removeAttribute("tabindex"), { once: true });
-      if (lenis) lenis.scrollTo(target, { immediate: motionPaused, duration: 1.15 });
+      if (lenis) lenis.scrollTo(target, { immediate: motionPaused, duration: 1.05 });
       else target.scrollIntoView({ behavior: motionPaused ? "instant" : "smooth" });
     };
     document.addEventListener("click", navigate);
@@ -65,21 +66,22 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.motionPaused = String(motionPaused);
-    return () => { delete document.documentElement.dataset.motionPaused; };
+    return () => {
+      delete document.documentElement.dataset.motionPaused;
+    };
   }, [motionPaused]);
 
   const label = prefersReducedMotion
     ? "Animations paused by your system preference"
-    : motionPaused ? "Resume animations" : "Pause animations";
+    : motionPaused
+      ? "Resume animations"
+      : "Pause animations";
 
   return (
     <MotionPreferences.Provider value={preference}>
       <MotionConfig reducedMotion={motionPaused ? "always" : "user"}>
-        <ReactLenis root options={{ lerp: 0.085, smoothWheel: !motionPaused, wheelMultiplier: 1 }}>
+        <ReactLenis root options={{ lerp: 0.09, smoothWheel: !motionPaused, wheelMultiplier: 1 }}>
           <AnchorMotion />
-          <Loader />
-          <Cursor />
-          <ScrollProgress />
           {children}
           <button
             type="button"
@@ -89,7 +91,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
             aria-disabled={prefersReducedMotion}
             onClick={prefersReducedMotion ? undefined : toggleMotion}
           >
-            {motionPaused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
+            {motionPaused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
             <span className={styles.motionLabel}>{label}</span>
           </button>
         </ReactLenis>
