@@ -287,11 +287,21 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05), 0 14px 32px -14px rgba(0, 51, 230, 0.24);
 }
 
+.featuredImgBtn {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: #ffffff;
+  cursor: zoom-in;
+}
+
 .featuredImgBox {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 255px;
+  min-height: 240px;
   max-height: 320px;
   padding: 1rem;
   background: #ffffff;
@@ -312,12 +322,37 @@
   background: var(--paper);
 }
 
+.featuredCaptionTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.28rem;
+}
+
 .featuredName {
-  display: block;
   font-family: var(--font-display-round);
   font-size: 0.92rem;
   font-weight: 800;
-  margin-bottom: 0.22rem;
+}
+
+.featuredZoomBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.16rem 0.52rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.featuredZoomBtn:hover {
+  border-color: var(--ink);
+  background: var(--hover);
 }
 
 .featuredCaption {
@@ -617,16 +652,18 @@
 
 .bibDrawer {
   margin: 0 0 1rem;
-  padding: 1rem 1.2rem;
+  padding: 0.95rem 1.05rem;
   border: 1px solid var(--ink);
   border-radius: 10px;
   background: var(--paper-2);
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   line-height: 1.55;
   overflow-x: auto;
-  white-space: pre;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .tallyBlock {
@@ -820,8 +857,10 @@
   display: flex;
   flex-direction: column;
   padding: clamp(1rem, 3vw, 2rem);
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
   cursor: zoom-out;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .lightboxTop {
@@ -1113,18 +1152,37 @@
   }
 }
 
+@media (hover: none), (pointer: coarse), (max-width: 819px) {
+  .printCard {
+    touch-action: pan-y;
+    cursor: zoom-in;
+  }
+  .cityArtBtn:hover {
+    transform: none;
+  }
+  .sticker {
+    display: none;
+  }
+}
+
 @media (max-width: 819px) {
   .topLinks {
-    justify-content: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
     padding-right: 0;
-    gap: 0.25rem 0.6rem;
-    font-size: 0.85rem;
+    gap: 0.15rem;
+    font-size: 0.82rem;
+  }
+  .topLinks a {
+    padding: 0.24rem 0.42rem;
+    white-space: nowrap;
   }
   .hello {
     grid-template-columns: 1fr;
     min-height: 0;
-    padding-top: 2rem;
-    gap: 2.2rem;
+    padding-top: 1.65rem;
+    padding-bottom: 1.5rem;
+    gap: 2.1rem;
   }
   .helloCopy {
     order: 1;
@@ -1135,15 +1193,40 @@
   .cityEmblemWrap {
     width: min(92%, 22rem);
   }
+  .cityCaption {
+    min-height: 2.9em;
+  }
+  .heroEmailRow {
+    gap: 0.45rem;
+    font-size: clamp(0.75rem, 3.25vw, 0.88rem);
+  }
+  .tinyCopy {
+    padding: 0.2rem 0.56rem;
+    font-size: 0.72rem;
+  }
+  .heroPills {
+    gap: 0.5rem;
+    margin-top: 1.2rem;
+  }
   .storySection {
     grid-template-columns: 1fr;
-    gap: 2.2rem;
+    padding-top: 3.4rem;
+    gap: 2rem;
   }
   .storyCopy {
     order: 1;
   }
   .featuredCol {
     order: 2;
+  }
+  .featuredImgBox {
+    min-height: 0;
+    padding: 0.75rem;
+  }
+  .thingsSection,
+  .pileSection,
+  .journeySection {
+    padding-top: 3.8rem;
   }
   .rowMain {
     flex-direction: column;
@@ -1174,6 +1257,19 @@
     grid-column: 1 / -1;
     order: 3;
   }
+  .hiSection {
+    padding-top: 4rem;
+    padding-bottom: 4.5rem;
+  }
+  .hiEmailRow {
+    gap: 0.55rem;
+  }
+  .hiEmail {
+    font-size: clamp(0.84rem, 3.6vw, 1rem);
+  }
+  .hiLinks {
+    gap: 0.5rem;
+  }
 }
 
 @media (max-width: 560px) {
@@ -1188,9 +1284,18 @@
   }
   .pileGrid {
     grid-template-columns: 1fr;
-    gap: 1.4rem;
+    gap: 1.25rem;
   }
-  .sticker {
-    display: none;
+  .printCard {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px -8px rgba(0, 51, 230, 0.2);
+  }
+}
+
+@media (max-width: 400px) {
+  .topLinks {
+    font-size: 0.77rem;
+  }
+  .topLinks a {
+    padding: 0.2rem 0.28rem;
   }
 }

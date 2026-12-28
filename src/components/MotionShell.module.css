@@ -59,12 +59,18 @@
   transform: translateX(0);
 }
 
-@media (max-width: 480px) {
+@media (hover: none) {
+  .motionLabel {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
   .motionToggle {
-    width: 30px;
-    height: 30px;
-    right: 12px;
-    bottom: 12px;
-    opacity: 0.55;
+    width: 28px;
+    height: 28px;
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    opacity: 0.42;
   }
 }

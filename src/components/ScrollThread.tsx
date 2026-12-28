@@ -10,10 +10,11 @@ interface ThreadGeom {
 }
 
 /**
- * Single continuous cobalt ink thread flowing across the page.
- * Dynamically anchors to live DOM landmarks (Hero headline, Bauhaus sculpture,
- * Research Story, MoMA paper title circle, tally marks, figure pile, and Say Hi)
- * while staying cleanly clear of top navigation links and mobile copy.
+ * Single continuous cobalt ink thread flowing across desktop viewports (>= 820px).
+ * Dynamically anchors to live DOM landmarks (Hero headline, Three Cities panorama,
+ * Research Focus, MoMA paper title circle, tally marks, figure pile, and Say Hi)
+ * while staying cleanly clear of text and nav links. Hidden on narrow mobile screens
+ * so single-column touch typography stays completely unobstructed.
  */
 export function ScrollThread() {
   const pathRef = useRef<SVGPathElement>(null);
@@ -29,7 +30,12 @@ export function ScrollThread() {
       const scrollY = window.scrollY;
       const w = Math.max(320, root.clientWidth);
       const h = Math.max(1200, root.scrollHeight + 160);
-      const compact = w < 820;
+
+      // Keep narrow mobile screens crisp & unobstructed (no cross-text SVG clutter)
+      if (w < 820) {
+        setGeom({ width: w, height: h, path: "" });
+        return;
+      }
 
       const rel = (selector: string) => {
         const el = document.querySelector<HTMLElement>(selector);
@@ -57,30 +63,23 @@ export function ScrollThread() {
 
       const parts: string[] = [];
 
-      // 1. Enter cleanly along the far-right outer margin (well clear of top nav links!)
-      //    then glide smoothly beneath "Hi, I'm Guang."
+      // 1. Enter cleanly along the far-right outer margin (clear of top nav links)
+      //    then glide smoothly beneath "Hi, I'm Guang." toward the Three Cities panorama
       if (lead) {
-        const enterX = compact ? w - 14 : Math.max(w - 28, lead.right + 110);
+        const enterX = Math.max(w - 28, lead.right + 110);
         const underY = lead.bottom + 14;
         const leftX = Math.max(20, lead.left - 16);
         parts.push(
           `M ${enterX.toFixed(0)} -10`,
-          `C ${(enterX + 4).toFixed(0)} ${(underY * 0.56).toFixed(0)}, ${(enterX - 6).toFixed(0)} ${(underY - 24).toFixed(0)}, ${(Math.min(enterX - 18, lead.right + 12)).toFixed(0)} ${underY.toFixed(0)}`,
+          `C ${(enterX + 4).toFixed(0)} ${(underY * 0.56).toFixed(0)}, ${(enterX - 6).toFixed(0)} ${(underY - 24).toFixed(0)}, ${Math.min(enterX - 18, lead.right + 12).toFixed(0)} ${underY.toFixed(0)}`,
           `C ${((lead.right + leftX) * 0.52).toFixed(0)} ${(underY + 8).toFixed(0)}, ${(leftX + 44).toFixed(0)} ${(underY - 2).toFixed(0)}, ${leftX.toFixed(0)} ${(underY - 2).toFixed(0)}`,
         );
 
-        // On desktop, glide in a single smooth curve from under the headline toward the Bauhaus sculpture
-        if (portrait && !compact) {
+        if (portrait) {
           const px = portrait.right - 14;
           const py = portrait.top + portrait.h * 0.52;
           parts.push(
             `C ${(leftX - 48).toFixed(0)} ${(underY + 4).toFixed(0)}, ${(px + 54).toFixed(0)} ${(py - 28).toFixed(0)}, ${px.toFixed(0)} ${py.toFixed(0)}`,
-          );
-        } else if (compact) {
-          // On mobile, hug the far-left 6px margin smoothly clear of intro text and pill buttons
-          const belowHeroY = portrait ? portrait.top - 12 : underY + 290;
-          parts.push(
-            `C 6 ${(underY + 6).toFixed(0)}, 6 ${(underY + 120).toFixed(0)}, 6 ${belowHeroY.toFixed(0)}`,
           );
         }
       } else {
@@ -89,12 +88,12 @@ export function ScrollThread() {
 
       // 2. Meander gracefully across to the Research Focus heading
       if (story) {
-        const rightEdge = compact ? w - 16 : Math.min(w - 32, story.right + 120);
+        const rightEdge = Math.min(w - 32, story.right + 120);
         const aboveY = story.top - 48;
         const underStoryY = story.bottom + 10;
         parts.push(
           `C ${(w * 0.14).toFixed(0)} ${(aboveY - 36).toFixed(0)}, ${(w * 0.56).toFixed(0)} ${(aboveY - 10).toFixed(0)}, ${rightEdge.toFixed(0)} ${(aboveY + 14).toFixed(0)}`,
-          `C ${(rightEdge + 22).toFixed(0)} ${(story.cy).toFixed(0)}, ${(rightEdge + 8).toFixed(0)} ${(underStoryY + 6).toFixed(0)}, ${(story.left - 8).toFixed(0)} ${(underStoryY + 2).toFixed(0)}`,
+          `C ${(rightEdge + 22).toFixed(0)} ${story.cy.toFixed(0)}, ${(rightEdge + 8).toFixed(0)} ${(underStoryY + 6).toFixed(0)}, ${(story.left - 8).toFixed(0)} ${(underStoryY + 2).toFixed(0)}`,
         );
       }
 
@@ -114,20 +113,20 @@ export function ScrollThread() {
 
       // 4. Glide down left margin, sweep under the Tally marks, and curve out right
       if (tally) {
-        const leftMargin = compact ? 16 : Math.max(36, tally.left - 96);
-        const rightSweep = compact ? w - 16 : Math.min(w - 38, tally.right + 165);
+        const leftMargin = Math.max(36, tally.left - 96);
+        const rightSweep = Math.min(w - 38, tally.right + 165);
         parts.push(
           `C ${(leftMargin - 16).toFixed(0)} ${(tally.top - 70).toFixed(0)}, ${(leftMargin + 20).toFixed(0)} ${(tally.bottom + 10).toFixed(0)}, ${(tally.left - 8).toFixed(0)} ${(tally.bottom + 6).toFixed(0)}`,
-          `C ${(tally.cx).toFixed(0)} ${(tally.bottom + 14).toFixed(0)}, ${(tally.right + 18).toFixed(0)} ${(tally.bottom + 4).toFixed(0)}, ${(tally.right + 28).toFixed(0)} ${(tally.cy + 4).toFixed(0)}`,
+          `C ${tally.cx.toFixed(0)} ${(tally.bottom + 14).toFixed(0)}, ${(tally.right + 18).toFixed(0)} ${(tally.bottom + 4).toFixed(0)}, ${(tally.right + 28).toFixed(0)} ${(tally.cy + 4).toFixed(0)}`,
           `C ${rightSweep.toFixed(0)} ${(tally.cy - 22).toFixed(0)}, ${(rightSweep + 20).toFixed(0)} ${(tally.bottom + 82).toFixed(0)}, ${(w * 0.88).toFixed(0)} ${(tally.bottom + 146).toFixed(0)}`,
         );
       }
 
-      // 5. Frame the Research Desk pile and wind down toward Say Hi
+      // 5. Frame the Research Desk pile along the outer right margin and land cleanly left of Say Hi
       if (pile && sayHi) {
         parts.push(
-          `C ${(w * 0.96).toFixed(0)} ${(pile.top + pile.h * 0.3).toFixed(0)}, ${(w * 0.94).toFixed(0)} ${(pile.bottom - 80).toFixed(0)}, ${(w * 0.78).toFixed(0)} ${(pile.bottom + 36).toFixed(0)}`,
-          `C ${(w * 0.56).toFixed(0)} ${(sayHi.top - 68).toFixed(0)}, ${(w * 0.28).toFixed(0)} ${(sayHi.top - 42).toFixed(0)}, ${(sayHi.cx - 88).toFixed(0)} ${(sayHi.top - 12).toFixed(0)}`,
+          `C ${(w * 0.96).toFixed(0)} ${(pile.top + pile.h * 0.3).toFixed(0)}, ${(w * 0.95).toFixed(0)} ${(pile.bottom - 60).toFixed(0)}, ${(w * 0.92).toFixed(0)} ${(pile.bottom + 110).toFixed(0)}`,
+          `C ${(w * 0.9).toFixed(0)} ${(sayHi.top - 96).toFixed(0)}, ${(sayHi.cx + 140).toFixed(0)} ${(sayHi.top - 56).toFixed(0)}, ${(sayHi.cx + 78).toFixed(0)} ${(sayHi.top - 12).toFixed(0)}`,
         );
       }
 

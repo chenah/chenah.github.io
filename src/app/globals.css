@@ -179,6 +179,13 @@ body {
   font-size: 0.875rem;
 }
 
+@media (max-width: 560px) {
+  .riso-btn-sm {
+    padding: 0.36rem 0.85rem;
+    font-size: 0.78rem;
+  }
+}
+
 .riso-btn-active {
   background: var(--hover);
   color: var(--hover-ink);

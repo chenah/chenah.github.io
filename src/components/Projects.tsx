@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, RotateCcw, X } from "lucide-react";
 import { featuredProject, projects } from "@/lib/content";
 import { useMotionPreferences } from "@/components/Providers";
@@ -88,6 +88,16 @@ interface DragState {
   z: number;
 }
 
+function subscribeCompact(callback: () => void) {
+  const mq = window.matchMedia("(max-width: 819px), (pointer: coarse)");
+  mq.addEventListener("change", callback);
+  return () => mq.removeEventListener("change", callback);
+}
+
+function getCompactSnapshot() {
+  return window.matchMedia("(max-width: 819px), (pointer: coarse)").matches;
+}
+
 /** Playful draggable cobalt line-art sticker: Canton Tower (Guangzhou) */
 function CantonSticker() {
   return (
@@ -143,6 +153,7 @@ function FerrySticker() {
 
 export function Projects() {
   const { motionPaused } = useMotionPreferences();
+  const isTouchOrCompact = useSyncExternalStore(subscribeCompact, getCompactSnapshot, () => false);
   const [offsets, setOffsets] = useState<Record<string, DragState>>({});
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
@@ -159,7 +170,8 @@ export function Projects() {
   const hasMovedAny = Object.values(offsets).some((o) => Math.abs(o.dx) > 4 || Math.abs(o.dy) > 4);
 
   function startDrag(event: PointerEvent<HTMLElement>, id: string) {
-    if (event.button !== 0) return;
+    // Only drag with a fine mouse pointer on desktop — keep mobile touch scrolling 100% native!
+    if (isTouchOrCompact || event.pointerType !== "mouse" || event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     topZRef.current += 1;
     const prev = offsets[id] ?? { dx: 0, dy: 0, z: topZRef.current };
@@ -214,13 +226,18 @@ export function Projects() {
 
   useEffect(() => {
     if (lightboxIdx === null) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeLightbox();
       else if (e.key === "ArrowRight") stepLightbox(1);
       else if (e.key === "ArrowLeft") stepLightbox(-1);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [lightboxIdx, closeLightbox, stepLightbox]);
 
   const activePrint = lightboxIdx !== null ? deskPrints[lightboxIdx] : null;
@@ -232,8 +249,10 @@ export function Projects() {
           Figures from my papers
         </h2>
         <p className={styles.pileHint}>
-          Drag them around, or click one for a closer look.
-          {hasMovedAny && (
+          {isTouchOrCompact
+            ? "Tap any figure for a closer look."
+            : "Drag them around, or click one for a closer look."}
+          {!isTouchOrCompact && hasMovedAny && (
             <button
               type="button"
               className={styles.resetPileBtn}
@@ -246,7 +265,7 @@ export function Projects() {
       </div>
 
       <div className={styles.pileCanvas} data-thread="pile-anchor">
-        {/* Draggable playful Canton Tower sticker */}
+        {/* Draggable playful Canton Tower sticker (desktop) */}
         <div
           className={`${styles.sticker} ${styles.stickerTopRight} ${draggingId === "sticker-gz" ? styles.stickerDragging : ""}`}
           role="img"
@@ -264,7 +283,7 @@ export function Projects() {
           <CantonSticker />
         </div>
 
-        {/* Draggable playful Star Ferry sticker */}
+        {/* Draggable playful Star Ferry sticker (desktop) */}
         <div
           className={`${styles.sticker} ${styles.stickerBottomLeft} ${draggingId === "sticker-hk" ? styles.stickerDragging : ""}`}
           role="img"
@@ -282,24 +301,27 @@ export function Projects() {
           <FerrySticker />
         </div>
 
-        {/* Tactile scattered pile of 6 real paper figures */}
+        {/* Tactile scattered pile on desktop; clean, un-rotated native-scroll gallery on mobile */}
         <div className={styles.pileGrid}>
           {deskPrints.map((item, idx) => {
             const state = offsets[item.id];
             const isDragging = draggingId === item.id;
-            const dx = state?.dx ?? 0;
-            const dy = state?.dy ?? 0;
-            const rot = motionPaused ? 0 : item.rotate;
+            const dx = isTouchOrCompact ? 0 : (state?.dx ?? 0);
+            const dy = isTouchOrCompact ? 0 : (state?.dy ?? 0);
+            const rot = motionPaused || isTouchOrCompact ? 0 : item.rotate;
             return (
               <button
                 key={item.id}
                 type="button"
                 className={`${styles.printCard} ${isDragging ? styles.printDragging : ""}`}
-                aria-label={`${item.label} (${item.venue}) — drag to move or click to enlarge`}
+                aria-label={`${item.label} (${item.venue}) — ${isTouchOrCompact ? "tap to enlarge" : "drag to move or click to enlarge"}`}
                 onPointerDown={(e) => startDrag(e, item.id)}
                 onPointerMove={moveDrag}
                 onPointerUp={(e) => endDrag(e, idx)}
                 onPointerCancel={(e) => endDrag(e)}
+                onClick={() => {
+                  if (isTouchOrCompact) setLightboxIdx(idx);
+                }}
                 style={{
                   transform: `translate3d(${dx}px, ${dy}px, 0) rotate(${rot}deg)`,
                   zIndex: state?.z ?? idx + 1,
@@ -325,10 +347,11 @@ export function Projects() {
         </div>
       </div>
 
-      {/* Springy Cream-Scrim Lightbox */}
+      {/* Springy Cream-Scrim Lightbox with scroll isolation */}
       {activePrint && lightboxIdx !== null && (
         <div
           className={styles.lightbox}
+          data-lenis-prevent
           role="dialog"
           aria-modal="true"
           aria-label={activePrint.title}

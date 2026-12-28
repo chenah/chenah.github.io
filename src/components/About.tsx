@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, Maximize2, X } from "lucide-react";
 import { contact, featuredProject } from "@/lib/content";
 import styles from "./Risograph.module.css";
 
@@ -36,7 +36,22 @@ export function About() {
     },
   ];
   const [figIdx, setFigIdx] = useState(0);
+  const [zoomed, setZoomed] = useState(false);
   const currentFig = figs[figIdx] ?? figs[0];
+
+  useEffect(() => {
+    if (!zoomed) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoomed(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [zoomed]);
 
   return (
     <section id="story" aria-labelledby="story-title" className={styles.storySection}>
@@ -61,17 +76,34 @@ export function About() {
         </div>
 
         <div className={styles.featuredFrame}>
-          <div className={styles.featuredImgBox}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={currentFig.src}
-              alt={currentFig.alt}
-              className={styles.featuredImg}
-              loading="lazy"
-            />
-          </div>
+          <button
+            type="button"
+            className={styles.featuredImgBtn}
+            onClick={() => setZoomed(true)}
+            aria-label={`Enlarge ${currentFig.label} of MoMA`}
+          >
+            <span className={styles.featuredImgBox}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={currentFig.src}
+                alt={currentFig.alt}
+                className={styles.featuredImg}
+                loading="lazy"
+              />
+            </span>
+          </button>
           <div className={styles.featuredCaptionRow}>
-            <span className={styles.featuredName}>MoMA · arXiv:2612.24377</span>
+            <div className={styles.featuredCaptionTop}>
+              <span className={styles.featuredName}>MoMA · arXiv:2612.24377</span>
+              <button
+                type="button"
+                className={styles.featuredZoomBtn}
+                onClick={() => setZoomed(true)}
+                aria-label={`Zoom ${currentFig.label} of MoMA`}
+              >
+                <Maximize2 size={11} aria-hidden="true" /> Zoom
+              </button>
+            </div>
             <p className={styles.featuredCaption}>{currentFig.caption}</p>
           </div>
         </div>
@@ -133,6 +165,49 @@ export function About() {
           </a>
         </div>
       </div>
+
+      {zoomed && (
+        <div
+          className={styles.lightbox}
+          data-lenis-prevent
+          role="dialog"
+          aria-modal="true"
+          aria-label={`MoMA ${currentFig.label}`}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setZoomed(false);
+          }}
+        >
+          <div className={styles.lightboxTop}>
+            <span className={styles.lightboxCount}>MoMA · {currentFig.label}</span>
+            <button
+              type="button"
+              className={styles.circleBtn}
+              onClick={() => setZoomed(false)}
+              aria-label="Close figure preview"
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>
+          <div className={styles.lightboxBody}>
+            <div className={styles.lightboxPrint}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={currentFig.src} alt={currentFig.alt} className={styles.lightboxImg} />
+            </div>
+            <div className={styles.lightboxCaptionBox}>
+              <h3>{featuredProject.title}</h3>
+              <p>{currentFig.caption}</p>
+              <a
+                href={featuredProject.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="riso-btn riso-btn-sm"
+              >
+                Read paper <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
