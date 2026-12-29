@@ -7,6 +7,7 @@ import styles from "./Risograph.module.css";
 
 const shortNames: Record<string, string> = {
   "moma-2026": "MoMA",
+  "ozchi-2026-teleport": "VR Teleport Visualisations",
   "chi-2026-audio": "Agentic Audio Moderator",
   "besc-2025-coding": "LLM Qualitative Coding",
   "arxiv-2025-math": "AI Roles in Math",
@@ -17,6 +18,8 @@ const shortNames: Record<string, string> = {
 
 const shortSummary: Record<string, string> = {
   "moma-2026": "Query-anchored moment merging for reusable 4×–8× video KV caches.",
+  "ozchi-2026-teleport":
+    "Information-centred comparison of VR teleport visualisations for observer reacquisition under interference.",
   "chi-2026-audio": "RCT comparing an agentic voice moderator vs. humans in think-aloud UX testing.",
   "besc-2025-coding": "Theory-informed vs. example-driven LLM prompting for educational coding.",
   "arxiv-2025-math": "How students pick AI roles (tutor, tool, collaborator, peer) in math modelling.",
@@ -28,21 +31,22 @@ const shortSummary: Record<string, string> = {
 const records = [...publications].sort((a, b) => b.year - a.year);
 const topicFilters = ["All", "Multimodal AI", "Agentic AI & HCI", "AI in Education", "Virtual Reality"] as const;
 
-/** Hand-drawn 7 tally marks (one 5-bundle + 2 strokes) celebrating 7 published papers. */
+/** Hand-drawn 8 tally marks (one 5-bundle + 3 strokes) celebrating 8 published papers. */
 function TallyMarks() {
   return (
-    <svg viewBox="0 0 186 44" width="166" height="40" fill="none" aria-hidden="true" className={styles.tallySvg}>
+    <svg viewBox="0 0 198 44" width="176" height="40" fill="none" aria-hidden="true" className={styles.tallySvg}>
       {/* Bundle of 5 */}
       <path d="M18 8 L16 36" stroke="var(--ink)" strokeWidth="2.4" strokeLinecap="round" />
       <path d="M32 7 L31 37" stroke="var(--ink)" strokeWidth="2.4" strokeLinecap="round" />
       <path d="M46 8 L45 36" stroke="var(--ink)" strokeWidth="2.4" strokeLinecap="round" />
       <path d="M60 7 L59 37" stroke="var(--ink)" strokeWidth="2.4" strokeLinecap="round" />
       <path d="M8 31 C28 24, 52 17, 72 10" stroke="var(--ink)" strokeWidth="2.5" strokeLinecap="round" />
-      {/* Plus 2 strokes = 7 papers */}
-      <path d="M108 8 L106 36" stroke="var(--ink)" strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M123 7 L122 37" stroke="var(--ink)" strokeWidth="2.4" strokeLinecap="round" />
+      {/* Plus 3 strokes = 8 papers */}
+      <path d="M104 8 L102 36" stroke="var(--ink)" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M119 7 L118 37" stroke="var(--ink)" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M134 8 L133 36" stroke="var(--ink)" strokeWidth="2.4" strokeLinecap="round" />
       {/* Subtle Bauhaus vermilion focal dot */}
-      <circle cx="152" cy="22" r="4.5" fill="var(--bauhaus-red)" stroke="var(--ink)" strokeWidth="1.8" />
+      <circle cx="164" cy="22" r="4.5" fill="var(--bauhaus-red)" stroke="var(--ink)" strokeWidth="1.8" />
     </svg>
   );
 }

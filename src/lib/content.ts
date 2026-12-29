@@ -85,14 +85,14 @@ export const hero = {
 /** Verified snapshot, not a live citation counter. See docs/research/scholar-update.md. */
 export const scholarProfile = {
   profileUrl: "https://scholar.google.com/citations?user=vT5MqNYAAAAJ&hl=en",
-  checkedAt: "2026-12-27",
-  displayDate: "27 Dec 2026",
+  checkedAt: "2026-12-29",
+  displayDate: "29 Dec 2026",
   status: "verified",
-  publicationCount: 7,
-  citations: 61,
+  publicationCount: 8,
+  citations: 60,
   hIndex: 3,
   i10Index: 1,
-  note: "Publication list and citation counts verified against Google Scholar on 27 Dec 2026.",
+  note: "Publication list and citation counts verified against Google Scholar on 29 Dec 2026.",
 } as const;
 
 export const about = {
@@ -121,6 +121,12 @@ export const milestones: Milestone[] = [
     category: "Preprint",
     text: "Co-first authored MoMA on query-anchored moment merging for reusable video KV caches (arXiv:2612.24377).",
     href: "https://arxiv.org/abs/2612.24377",
+  },
+  {
+    date: "Nov 2026",
+    category: "OzCHI ’26",
+    text: "Published VR teleportation visualisation study for observer reacquisition in ACM OzCHI 2026.",
+    href: "https://doi.org/10.1145/3847401.3847440",
   },
   {
     date: "Sep 2026",
@@ -188,6 +194,34 @@ export const publications: Publication[] = [
   author={Ying, Xiongfeng and Chen, Guang and Rao, Yutao and Ye, Yiwen and Li, Xiaohai and Wang, Xiuheng and Jin, Zhanpeng and Gao, Yang},
   journal={arXiv preprint arXiv:2612.24377},
   year={2026}
+}`,
+  },
+  {
+    id: "ozchi-2026-teleport",
+    badges: [{ text: "OzCHI 2026" }, { text: "Virtual Reality", highlight: true }],
+    title:
+      "Teleport Visualisations for Observer Reacquisition under Scenario-Level Interference: An Information-Centred Comparison",
+    authors: [
+      { t: "Y. Dai, Q. Wu, " },
+      { t: "G. Chen", bold: true },
+      { t: ", Y. Jia, Y. Wang, C. Li, S. Lukosch, Q. Li" },
+    ],
+    year: 2026,
+    venue: "ACM OzCHI",
+    venueFull:
+      "Proceedings of the 38th Australasian Conference on Human-Computer Interaction (OzCHI '26), pp. 95–119",
+    topic: "Virtual Reality",
+    link: "https://doi.org/10.1145/3847401.3847440",
+    scholarLink: `${scholarBase}&citation_for_view=vT5MqNYAAAAJ:Tyk-4Ss8FVUC`,
+    sourceUrl: "https://doi.org/10.1145/3847401.3847440",
+    bibtex: `@inproceedings{dai2026teleport,
+  title={Teleport Visualisations for Observer Reacquisition under Scenario-Level Interference: An Information-Centred Comparison},
+  author={Dai, Yixin and Wu, Qinyang and Chen, Guang and Jia, Ye and Wang, Yao and Li, Chen and Lukosch, Stephan and Li, Qing},
+  booktitle={Proceedings of the 38th Australasian Conference on Human-Computer Interaction (OzCHI '26)},
+  pages={95--119},
+  year={2026},
+  publisher={ACM},
+  doi={10.1145/3847401.3847440}
 }`,
   },
   {
@@ -278,7 +312,7 @@ export const publications: Publication[] = [
   },
   {
     id: "chb-2025-avatar",
-    badges: [{ text: "CHB 2025" }, { text: "47 citations", highlight: true }],
+    badges: [{ text: "CHB 2025" }, { text: "46 citations", highlight: true }],
     title:
       "Avatar-mediated communication in collaborative Virtual Environments: A study on users' attention allocation and perception of social interactions",
     authors: [
@@ -290,7 +324,7 @@ export const publications: Publication[] = [
     venue: "Computers in Human Behavior",
     venueFull: "Computers in Human Behavior, Vol. 167, 108598 (June 2025)",
     topic: "Virtual Reality",
-    citations: 47,
+    citations: 46,
     link: "https://doi.org/10.1016/j.chb.2025.108598",
     scholarLink: `${scholarBase}&citation_for_view=vT5MqNYAAAAJ:u-x6o8ySG0sC`,
     sourceUrl: "https://www.sciencedirect.com/science/article/pii/S0747563225000457",
@@ -470,7 +504,7 @@ export const projects: Project[] = [
     tags: ["Virtual Reality", "Eye Tracking", "Social HCI"],
     venue: "CHB",
     year: "2025",
-    role: "47 citations",
+    role: "46 citations",
     figure: "/figures/avatar.jpg",
     link: "https://doi.org/10.1016/j.chb.2025.108598",
   },

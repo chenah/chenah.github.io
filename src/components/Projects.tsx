@@ -63,7 +63,7 @@ const deskPrints: DeskPrint[] = [
   {
     id: "chb-vr",
     label: "Collaborative VR",
-    venue: "CHB ’25 · 47 cites",
+    venue: "CHB ’25 · 46 cites",
     title: projects[2].title,
     caption: projects[2].desc,
     src: projects[2].figure,

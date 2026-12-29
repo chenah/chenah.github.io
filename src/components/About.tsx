@@ -21,8 +21,8 @@ const RESEARCH_THREADS = [
   {
     num: "03",
     title: "Collaborative VR & Learning AI",
-    desc: "Studying eye-tracked attention, physiological arousal, and learner preferences for AI roles in collaborative virtual and math environments.",
-    tag: "CHB ’25 · Frontiers VR ’25",
+    desc: "Studying eye-tracked attention, teleportation cues, physiological arousal, and learner preferences for AI roles in collaborative virtual and math environments.",
+    tag: "OzCHI ’26 · CHB ’25",
   },
 ] as const;
 
